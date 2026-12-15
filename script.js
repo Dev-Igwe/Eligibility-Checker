@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // --- 1. EVERGREEN DATE HELPERS ---
+  // --- 1. EVERGREEN DATE & SHUFFLE HELPERS ---
   function getUpcomingNewYear() {
     const now = new Date();
     return now.getMonth() === 0 && now.getDate() === 1
@@ -32,7 +32,17 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${days}d ${hours}h ${minutes}m ${seconds}s`;
   }
 
-  // --- 2. GEN Z & MILLENNIAL RELATABLE QUESTIONS + HYPE TIERS ---
+  // Fisher-Yates shuffle to pick N unique questions per attempt
+  function pickRandomQuestions(pool, count = 10) {
+    const copy = [...pool];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.min(count, copy.length));
+  }
+
+  // --- 2. EXPANDED 24-QUESTION POOLS PER SEASON ---
   const upcomingYear = getUpcomingNewYear();
 
   const SEASONS = {
@@ -43,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: "Christmas",
       title: "Christmas Gift Eligibility",
       cardDescription: "Find out if you actually made the Nice List, or if Santa is leaving you on seen.",
-      subtitle: "Answer honestly. Santa is checking receipts.",
+      subtitle: "10 random questions pulled from the vault. Santa is checking receipts.",
       month: 11,
       day: 25,
       giftStyle: true,
@@ -57,7 +67,21 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Do you bring main-character good vibes to December hangouts and family linkups? ✨", ideal: "yes" },
         { text: "Did you cause avoidable group chat drama or subtweet anybody this year? 🚩", ideal: "no" },
         { text: "Have you survived this year's character development without losing your mind? 🧠", ideal: "yes" },
-        { text: "Are you genuinely grateful for making it to the end of the year in one piece? 🙏", ideal: "yes" }
+        { text: "Are you genuinely grateful for making it to the end of the year in one piece? 🙏", ideal: "yes" },
+        { text: "Did you remember at least three friends' birthdays without needing a social media reminder? 🎂", ideal: "yes" },
+        { text: "Are you planning to show up at someone's house empty-handed and still ask for takeaway plates? 🍗", ideal: "no" },
+        { text: "Have you checked in on someone who was going through a quiet tough season this year? 💛", ideal: "yes" },
+        { text: "Did you gatekeep a plug, opportunity, or good deal from your circle this year? 🤐", ideal: "no" },
+        { text: "Have you forgiven at least one person who tested your patience this year? 🕊️", ideal: "yes" },
+        { text: "Did you promise 'let's link up soon' more than 10 times with zero intention of leaving your house? 🛋️", ideal: "no" },
+        { text: "Have you tipped a rider, server, or worker generously at least once recently? 💳", ideal: "yes" },
+        { text: "Are you expecting luxury gifts while your own gift budget is prayers and good wishes? 🙃", ideal: "no" },
+        { text: "Did you celebrate your friends' wins loudly this year without secret envy? 👏", ideal: "yes" },
+        { text: "Have you kept at least one major promise you made to yourself back in January? 📌", ideal: "yes" },
+        { text: "Did you start an argument on the timeline just because you were bored? 📱", ideal: "no" },
+        { text: "Are you actually ready to rest this holiday instead of stressing over things you cannot control? 🌴", ideal: "yes" },
+        { text: "Have you cleared any petty debts or 'I will send it tomorrow' balances you owed friends? 🧾", ideal: "yes" },
+        { text: "If Santa reviewed your close-friends story and DMs, would your reputation survive? 🔍", ideal: "yes" }
       ]
     },
     "new-year": {
@@ -67,12 +91,12 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: `New Year ${upcomingYear}`,
       title: `${upcomingYear} Readiness Check`,
       cardDescription: `Are you entering ${upcomingYear} with a real blueprint, or just pure vibes?`,
-      subtitle: `Let's check your adulting stats before ${upcomingYear} pulls up.`,
+      subtitle: `10 randomized adulting checks before ${upcomingYear} pulls up.`,
       month: 0,
       day: 1,
       giftStyle: false,
       questions: [
-        { text: "Do you have actual written goals for the new year, not just 'this year is my year' tweets? 📝", ideal: "yes" },
+        { text: "Do you have actual written goals for the new year, not just 'this year is my year' posts? 📝", ideal: "yes" },
         { text: "Did you learn or level up a high-income skill this past year? 💻", ideal: "yes" },
         { text: "Are you carrying impulsive late-night checkout habits into January? 🛒", ideal: "no" },
         { text: "Do you have at least a starter emergency fund so minor bills do not shake you? 💰", ideal: "yes" },
@@ -81,7 +105,21 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Are you still waiting for 'motivation' instead of locking in with daily discipline? ⏰", ideal: "no" },
         { text: "Did you protect your peace, sleep, and mental health this year? 🧘", ideal: "yes" },
         { text: "Do you know the top 2 moves that will upgrade your life next year? 🎯", ideal: "yes" },
-        { text: "If January 1st started tomorrow morning, would you be ready to execute? 🚀", ideal: "yes" }
+        { text: "If January 1st started tomorrow morning, would you be ready to execute? 🚀", ideal: "yes" },
+        { text: "Have you updated your CV, portfolio, or LinkedIn in the last six months? 📄", ideal: "yes" },
+        { text: "Are you still paying for three forgotten subscriptions you never open? 💳", ideal: "no" },
+        { text: "Do you actually track where your money goes instead of wondering what happened every Friday? 📊", ideal: "yes" },
+        { text: "Have you built a circle of friends who talk about growth, opportunities, and ideas? 🌱", ideal: "yes" },
+        { text: "Are you bringing unresolved situationships and old baggage into the new year? 🧳", ideal: "no" },
+        { text: "Did you read at least two solid books or complete a real course this year? 📚", ideal: "yes" },
+        { text: "Do you drink enough water and move your body instead of running purely on caffeine and vibes? 💧", ideal: "yes" },
+        { text: "Are you still saying 'I will start on Monday' every single week? 📅", ideal: "no" },
+        { text: "Have you backed up your phone photos, files, and contacts properly? ☁️", ideal: "yes" },
+        { text: "Can you say no to peer pressure and unplanned outings without feeling guilty? 🛡️", ideal: "yes" },
+        { text: "Did you take at least one bold shot this year even when you were scared? 🎲", ideal: "yes" },
+        { text: "Are you relying on luck instead of a repeatable daily routine? ⚙️", ideal: "no" },
+        { text: "Have you audited your screen time and cut back on doomscrolling? 📵", ideal: "yes" },
+        { text: "Do you genuinely respect your future self enough to make hard choices today? 🏆", ideal: "yes" }
       ]
     },
     valentine: {
@@ -91,21 +129,35 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: "Valentine",
       title: "Valentine's Gift Eligibility",
       cardDescription: "See if Cupid has you on VIP delivery, or if Feb 14 is just another regular day.",
-      subtitle: "Be honest. Delulu is not a valid scoring metric.",
+      subtitle: "10 random love-life checks. Delulu is not a valid scoring metric.",
       month: 1,
       day: 14,
       giftStyle: true,
       questions: [
         { text: "Do you actually have a special someone, or at least a confirmed talking stage? 👀", ideal: "yes" },
         { text: "Have you been intentionally sweet and thoughtful toward them lately? 💌", ideal: "yes" },
-        { text: "Do you reply to messages on time instead of disappearing like a Wi-Fi signal? 📶", ideal: "yes" },
+        { text: "Do you reply to messages on time instead of disappearing like a weak Wi-Fi signal? 📶", ideal: "yes" },
         { text: "Are you planning to panic-buy flowers or gifts on February 13th at 11 PM? 🏃", ideal: "no" },
         { text: "Do you remember the random little things they mentioned wanting? 🧠", ideal: "yes" },
         { text: "Have you planned an actual date, outing, or soft-life surprise? 🥂", ideal: "yes" },
         { text: "Are you currently entertaining mixed signals and calling it 'true love'? 🤡", ideal: "no" },
         { text: "Do you appreciate genuine effort just as much as big-budget gifts? 💖", ideal: "yes" },
         { text: "Have you told your person how much you appreciate them out loud recently? 🗣️", ideal: "yes" },
-        { text: "If they audited your romantic effort this month, would you pass without excuses? 📋", ideal: "yes" }
+        { text: "If they audited your romantic effort this month, would you pass without excuses? 📋", ideal: "yes" },
+        { text: "Do you actually listen when they vent without immediately making it about yourself? 👂", ideal: "yes" },
+        { text: "Are you still stalking an ex's page while claiming you are 'ready for love'? 🕵️", ideal: "no" },
+        { text: "Have you made time for quality moments even when your schedule got hectic? ⏳", ideal: "yes" },
+        { text: "Do you communicate clearly when something bothers you instead of giving silent treatment? 💬", ideal: "yes" },
+        { text: "Are you expecting princess or king treatment while giving bare-minimum energy? 👑", ideal: "no" },
+        { text: "Have you sent a random 'thinking of you' text or voice note this week? 🎙️", ideal: "yes" },
+        { text: "Do you know their favorite snack, meal, or comfort order by heart? 🍫", ideal: "yes" },
+        { text: "Are you keeping backup options warm in your DMs just in case? 🚩", ideal: "no" },
+        { text: "Have you hyped them up and made them feel genuinely secure lately? 🌟", ideal: "yes" },
+        { text: "Can you plan a thoughtful date without copying a generic trend off TikTok? 🎨", ideal: "yes" },
+        { text: "Did you forget an important anniversary, milestone, or date recently? 📆", ideal: "no" },
+        { text: "Are you emotionally available enough to receive affection without self-sabotaging? 🫶", ideal: "yes" },
+        { text: "Have you kept your promises instead of selling sweet audio with zero action? 🎧", ideal: "yes" },
+        { text: "If Cupid checked your recent effort receipts, would you get VIP treatment? 💘", ideal: "yes" }
       ]
     }
   };
@@ -144,13 +196,12 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-    // New Year Readiness Tiers
     if (percentage >= 90) {
       return {
         tier: `${upcomingYear} FINAL BOSS`,
         emoji: "🏆",
         verdict: `Unstoppable! ${upcomingYear} is already in your pocket!`,
-        hype: `While everyone else is still writing 'New Year, New Me' captions, you are already executing. Soft life and big wins incoming.`
+        hype: "While everyone else is still writing 'New Year, New Me' captions, you are already executing. Soft life and big wins incoming."
       };
     }
     if (percentage >= 70) {
@@ -158,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tier: "LOCKED IN",
         emoji: "🚀",
         verdict: `Solid! You are officially ${upcomingYear}-ready!`,
-        hype: `You have your head screwed on right and real momentum behind you. Tighten one or two loose ends and dominate the year.`
+        hype: "You have your head screwed on right and real momentum behind you. Tighten one or two loose ends and dominate the year."
       };
     }
     if (percentage >= 50) {
@@ -186,39 +237,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (seasonId === "christmas") {
       const flakes = ["❄", "❅", "❆"];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 16; i++) {
         const flake = document.createElement("span");
         flake.className = "particle-snow";
         flake.textContent = flakes[i % flakes.length];
         flake.style.left = `${Math.random() * 100}%`;
-        flake.style.fontSize = `${11 + Math.random() * 11}px`;
-        flake.style.setProperty("--dur", `${7 + Math.random() * 6}s`);
-        flake.style.setProperty("--drift", `${(Math.random() - 0.5) * 50}px`);
+        flake.style.fontSize = `${11 + Math.random() * 10}px`;
+        flake.style.setProperty("--dur", `${8 + Math.random() * 6}s`);
+        flake.style.setProperty("--drift", `${(Math.random() - 0.5) * 45}px`);
         flake.style.animationDelay = `${-Math.random() * 10}s`;
         fragment.appendChild(flake);
       }
     } else if (seasonId === "valentine") {
       const hearts = ["♥", "💕"];
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 10; i++) {
         const heart = document.createElement("span");
         heart.className = "particle-heart";
         heart.textContent = hearts[i % hearts.length];
         heart.style.left = `${Math.random() * 100}%`;
         heart.style.fontSize = `${12 + Math.random() * 8}px`;
         heart.style.setProperty("--dur", `${8 + Math.random() * 5}s`);
-        heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 40}px`);
+        heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 35}px`);
         heart.style.animationDelay = `${-Math.random() * 8}s`;
         fragment.appendChild(heart);
       }
     } else if (seasonId === "new-year") {
       const sparkColors = ["#3b82f6", "#f59e0b", "#38bdf8"];
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 12; i++) {
         const spark = document.createElement("span");
         spark.className = "particle-spark";
         spark.style.left = `${Math.random() * 100}%`;
         spark.style.setProperty("--spark-color", sparkColors[i % sparkColors.length]);
-        spark.style.setProperty("--dur", `${5 + Math.random() * 4}s`);
-        spark.style.setProperty("--drift", `${(Math.random() - 0.5) * 35}px`);
+        spark.style.setProperty("--dur", `${5.5 + Math.random() * 4}s`);
+        spark.style.setProperty("--drift", `${(Math.random() - 0.5) * 30}px`);
         spark.style.animationDelay = `${-Math.random() * 6}s`;
         fragment.appendChild(spark);
       }
@@ -242,6 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("eligibility-form");
 
   let activeSeasonId = "home";
+  let currentQuizQuestions = [];
   let countdownInterval = null;
   let homeTimersInterval = null;
 
@@ -249,18 +301,23 @@ document.addEventListener("DOMContentLoaded", () => {
     navNewYear.textContent = SEASONS["new-year"].navLabel;
   }
 
-  // --- 5. THEME TOGGLE ---
+  // --- 5. INSTANT THEME BUTTON ---
   const themeBtn = document.getElementById("toggle-theme");
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme === "dark-mode") {
-    document.body.classList.add("dark-mode");
-    themeBtn.setAttribute("aria-checked", "true");
+  function syncThemeButton(isDark) {
+    themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
   }
+
+  const savedTheme = localStorage.getItem("theme");
+  const initialDark = savedTheme === "dark-mode";
+  if (initialDark) {
+    document.body.classList.add("dark-mode");
+  }
+  syncThemeButton(initialDark);
 
   themeBtn.addEventListener("click", () => {
     const isDark = document.body.classList.toggle("dark-mode");
     localStorage.setItem("theme", isDark ? "dark-mode" : "light-mode");
-    themeBtn.setAttribute("aria-checked", String(isDark));
+    syncThemeButton(isDark);
   });
 
   // --- 6. HOME SEASON CARDS ---
@@ -305,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 1000);
   }
 
-  // --- 7. QUIZ VIEW & COMPLETION TRACKER ---
+  // --- 7. SHUFFLED QUIZ VIEW & COMPLETION TRACKER ---
   function updateQuizTracker(total) {
     const answered = form.querySelectorAll('input[type="radio"]:checked').length;
     const pct = Math.round((answered / total) * 100);
@@ -323,10 +380,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.season = seasonId;
     renderSeasonParticles(seasonId);
 
+    // Draw 10 freshly shuffled questions from this season's 24-question pool
+    currentQuizQuestions = pickRandomQuestions(season.questions, 10);
+
     quizTitleEl.textContent = `${season.icon} ${season.title}`;
     quizSubtitleEl.textContent = season.subtitle;
 
-    questionsContainer.innerHTML = season.questions
+    questionsContainer.innerHTML = currentQuizQuestions
       .map(
         (q, index) => `
         <div class="question">
@@ -344,12 +404,12 @@ document.addEventListener("DOMContentLoaded", () => {
       )
       .join("");
 
-    updateQuizTracker(season.questions.length);
+    updateQuizTracker(currentQuizQuestions.length);
 
     questionsContainer.querySelectorAll('input[type="radio"]').forEach((input) => {
       input.addEventListener("change", () => {
         input.closest(".question")?.classList.add("answered");
-        updateQuizTracker(season.questions.length);
+        updateQuizTracker(currentQuizQuestions.length);
       });
     });
 
@@ -369,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 8. RESULTS ANIMATIONS (RING + COUNTER + CONFETTI) ---
   function animatePercentage(element, target) {
-    const duration = 900;
+    const duration = 850;
     const start = performance.now();
     function frame(now) {
       const progress = Math.min((now - start) / duration, 1);
@@ -386,32 +446,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const fragment = document.createDocumentFragment();
     const colors = ["#16a34a", "#2563eb", "#e11d48", "#f59e0b", "#8b5cf6"];
 
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 40; i++) {
       const piece = document.createElement("span");
       piece.className = "confetti-piece";
       piece.style.left = `${Math.random() * 100}%`;
       piece.style.backgroundColor = colors[i % colors.length];
-      piece.style.setProperty("--dur", `${2 + Math.random() * 1.2}s`);
-      piece.style.animationDelay = `${Math.random() * 0.35}s`;
+      piece.style.setProperty("--dur", `${2 + Math.random() * 1.1}s`);
+      piece.style.animationDelay = `${Math.random() * 0.3}s`;
       fragment.appendChild(piece);
     }
     layer.appendChild(fragment);
-    setTimeout(() => (layer.innerHTML = ""), 3800);
+    setTimeout(() => (layer.innerHTML = ""), 3600);
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const season = SEASONS[activeSeasonId];
-    if (!season) return;
+    if (!season || !currentQuizQuestions.length) return;
 
     const formData = new FormData(form);
     let score = 0;
 
-    season.questions.forEach((q, index) => {
+    currentQuizQuestions.forEach((q, index) => {
       if (formData.get(`q_${index}`) === q.ideal) score++;
     });
 
-    const total = season.questions.length;
+    const total = currentQuizQuestions.length;
     const percentage = Math.round((score / total) * 100);
     const copy = getVerdictCopy(season, percentage);
 
@@ -446,7 +506,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const resultCard = document.getElementById("result-card");
     resultCard.classList.remove("wobble");
 
-    // Animate Radial Ring
     const ringFill = document.getElementById("score-ring-fill");
     const circumference = 2 * Math.PI * 68;
     ringFill.style.strokeDashoffset = circumference;
@@ -472,7 +531,6 @@ document.addEventListener("DOMContentLoaded", () => {
       resultCard.classList.add("wobble");
     }
 
-    // Dynamic Share Links
     const shareUrl = `${window.location.origin}${window.location.pathname}#${data.seasonId}`;
     const shareText = `I scored ${data.percentage}% (${data.tier}) on ${data.seasonTitle}! "${data.verdict}" Check yours:`;
 
