@@ -1,5 +1,21 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // --- 1. EVERGREEN DATE & ANTI-REPEAT SHUFFLE HELPERS ---
+  // --- 1. SAFE STORAGE & DATE HELPERS ---
+  function safeSetStorage(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (_) {
+      // Ignore storage errors in restricted/private contexts
+    }
+  }
+
+  function safeGetStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
   function getUpcomingNewYear() {
     const now = new Date();
     return now.getMonth() === 0 && now.getDate() === 1
@@ -41,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return copy;
   }
 
-  // Draws 10 random questions, prioritizing unseen ones from the 30-question pool
   const lastSeenBySeason = {};
   function pickRandomQuestions(seasonId, pool, count = 10) {
     const previousTexts = new Set(lastSeenBySeason[seasonId] || []);
@@ -92,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Are you actually ready to rest this holiday instead of stressing over things you cannot control? 🌴", ideal: "yes" },
         { text: "Have you cleared any petty debts or 'I will send it tomorrow' balances you owed friends? 🧾", ideal: "yes" },
         { text: "If Santa reviewed your close-friends story and DMs, would your reputation survive? 🔍", ideal: "yes" },
-        { text: "Did you actually send voice notes longer than 3 minutes when a two-line text would have worked? 🎙️", ideal: "no" },
+        { text: "Did you send voice notes longer than 3 minutes when a two-line text would have worked? 🎙️", ideal: "no" },
         { text: "Have you helped somebody move, relocate, or sort out a stressful errand this year? 📦", ideal: "yes" },
         { text: "Are you planning to disappear until January 2nd the moment people start asking for holiday treats? 🫥", ideal: "no" },
         { text: "Did you hype up a friend's small business, side hustle, or creative project this year? 📣", ideal: "yes" },
@@ -260,6 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const particlesLayer = document.getElementById("season-particles");
 
   function renderSeasonParticles(seasonId) {
+    if (!particlesLayer) return;
     particlesLayer.innerHTML = "";
     const fragment = document.createDocumentFragment();
 
@@ -332,24 +348,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- 5. INSTANT THEME BUTTON ---
   const themeBtn = document.getElementById("toggle-theme");
   function syncThemeButton(isDark) {
-    themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    if (themeBtn) {
+      themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    }
   }
 
-  const savedTheme = localStorage.getItem("theme");
-  const initialDark = savedTheme === "dark-mode";
+  const initialDark = safeGetStorage("theme") === "dark-mode";
   if (initialDark) {
     document.body.classList.add("dark-mode");
   }
   syncThemeButton(initialDark);
 
-  themeBtn.addEventListener("click", () => {
-    const isDark = document.body.classList.toggle("dark-mode");
-    localStorage.setItem("theme", isDark ? "dark-mode" : "light-mode");
-    syncThemeButton(isDark);
-  });
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+      safeSetStorage("theme", isDark ? "dark-mode" : "light-mode");
+      syncThemeButton(isDark);
+    });
+  }
 
   // --- 6. HOME SEASON CARDS ---
   function renderHomeCards() {
+    if (!seasonCardsEl) return;
     clearInterval(homeTimersInterval);
 
     seasonCardsEl.innerHTML = Object.values(SEASONS)
@@ -392,11 +412,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 7. SHUFFLED QUIZ VIEW & COMPLETION TRACKER ---
   function updateQuizTracker(total) {
+    if (!form) return;
     const answered = form.querySelectorAll('input[type="radio"]:checked').length;
     const pct = Math.round((answered / total) * 100);
-    document.getElementById("answered-count").textContent = `${answered} of ${total} answered`;
-    document.getElementById("answered-percent").textContent = `${pct}%`;
-    document.getElementById("quiz-tracker-fill").style.width = `${pct}%`;
+    const countEl = document.getElementById("answered-count");
+    const pctEl = document.getElementById("answered-percent");
+    const fillEl = document.getElementById("quiz-tracker-fill");
+
+    if (countEl) countEl.textContent = `${answered} of ${total} answered`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
   }
 
   function openSeasonQuiz(seasonId) {
@@ -408,39 +433,43 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.season = seasonId;
     renderSeasonParticles(seasonId);
 
-    // Draw 10 freshly shuffled questions from this season's 30-question pool
     currentQuizQuestions = pickRandomQuestions(seasonId, season.questions, 10);
 
-    quizTitleEl.textContent = `${season.icon} ${season.title}`;
-    quizSubtitleEl.textContent = season.subtitle;
+    if (quizTitleEl) quizTitleEl.textContent = `${season.icon} ${season.title}`;
+    if (quizSubtitleEl) quizSubtitleEl.textContent = season.subtitle;
 
-    questionsContainer.innerHTML = currentQuizQuestions
-      .map(
-        (q, index) => `
-        <div class="question">
-          <span class="question-title">${index + 1}. ${q.text}</span>
-          <div class="radio-group">
-            <label class="radio-pill">
-              <input type="radio" name="q_${index}" value="yes" required /> Yes
-            </label>
-            <label class="radio-pill">
-              <input type="radio" name="q_${index}" value="no" required /> No
-            </label>
+    if (questionsContainer) {
+      questionsContainer.innerHTML = currentQuizQuestions
+        .map(
+          (q, index) => `
+          <div class="question" data-q-index="${index}">
+            <span class="question-title">${index + 1}. ${q.text}</span>
+            <div class="radio-group">
+              <label class="radio-pill">
+                <input type="radio" name="q_${index}" value="yes" /> Yes
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="q_${index}" value="no" /> No
+              </label>
+            </div>
           </div>
-        </div>
-      `
-      )
-      .join("");
+        `
+        )
+        .join("");
+
+      questionsContainer.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          const card = input.closest(".question");
+          if (card) {
+            card.classList.add("answered");
+            card.style.outline = "";
+          }
+          updateQuizTracker(currentQuizQuestions.length);
+        });
+      });
+    }
 
     updateQuizTracker(currentQuizQuestions.length);
-
-    questionsContainer.querySelectorAll('input[type="radio"]').forEach((input) => {
-      input.addEventListener("change", () => {
-        input.closest(".question")?.classList.add("answered");
-        updateQuizTracker(currentQuizQuestions.length);
-      });
-    });
-
     startCountdown(season);
     showView("quiz");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -448,6 +477,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function startCountdown(season) {
     clearInterval(countdownInterval);
+    if (!countdownEl) return;
     const tick = () => {
       countdownEl.textContent = `⏳ ${formatCountdown(season.month, season.day)}`;
     };
@@ -455,8 +485,9 @@ document.addEventListener("DOMContentLoaded", () => {
     countdownInterval = setInterval(tick, 1000);
   }
 
-  // --- 8. RESULTS ANIMATIONS (RING + COUNTER + CONFETTI) ---
+  // --- 8. RESULTS ANIMATIONS & SUBMISSION ---
   function animatePercentage(element, target) {
+    if (!element) return;
     const duration = 850;
     const start = performance.now();
     function frame(now) {
@@ -470,6 +501,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function launchConfetti() {
     const layer = document.getElementById("confetti-layer");
+    if (!layer) return;
     layer.innerHTML = "";
     const fragment = document.createDocumentFragment();
     const colors = ["#16a34a", "#2563eb", "#e11d48", "#f59e0b", "#8b5cf6"];
@@ -484,17 +516,31 @@ document.addEventListener("DOMContentLoaded", () => {
       fragment.appendChild(piece);
     }
     layer.appendChild(fragment);
-    setTimeout(() => (layer.innerHTML = ""), 3600);
+    setTimeout(() => {
+      layer.innerHTML = "";
+    }, 3600);
   }
 
-  form.addEventListener("submit", (event) => {
+  function handleFormSubmit(event) {
     event.preventDefault();
     const season = SEASONS[activeSeasonId];
-    if (!season || !currentQuizQuestions.length) return;
+    if (!season || !currentQuizQuestions.length || !form) return;
 
     const formData = new FormData(form);
-    let score = 0;
 
+    // Check if any question was skipped and smoothly scroll to the first unanswered one
+    for (let i = 0; i < currentQuizQuestions.length; i++) {
+      if (!formData.get(`q_${i}`)) {
+        const missingCard = questionsContainer?.querySelector(`[data-q-index="${i}"]`);
+        if (missingCard) {
+          missingCard.style.outline = "2px solid var(--accent)";
+          missingCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+    }
+
+    let score = 0;
     currentQuizQuestions.forEach((q, index) => {
       if (formData.get(`q_${index}`) === q.ideal) score++;
     });
@@ -515,46 +561,60 @@ document.addEventListener("DOMContentLoaded", () => {
       emoji: copy.emoji
     };
 
-    localStorage.setItem("lastEligibilityResult", JSON.stringify(resultData));
+    safeSetStorage("lastEligibilityResult", JSON.stringify(resultData));
     renderResults(resultData);
-  });
+  }
+
+  if (form) {
+    form.addEventListener("submit", handleFormSubmit);
+  }
 
   function renderResults(data) {
     document.body.dataset.season = data.seasonId;
     renderSeasonParticles(data.seasonId);
 
-    document.getElementById("result-badge").textContent = data.seasonTitle;
-    document.getElementById("result-tier-tag").textContent = data.tier;
-    document.getElementById("result-emoji").textContent = data.emoji;
-    document.getElementById("result-message").textContent = data.verdict;
-    document.getElementById("result-hype").textContent = data.hype;
-    document.getElementById("result-breakdown").textContent =
-      `Scorecard: ${data.score} out of ${data.total} criteria passed.`;
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    setText("result-badge", data.seasonTitle);
+    setText("result-tier-tag", data.tier);
+    setText("result-emoji", data.emoji);
+    setText("result-message", data.verdict);
+    setText("result-hype", data.hype);
+    setText("result-breakdown", `Scorecard: ${data.score} out of ${data.total} criteria passed.`);
 
     const resultCard = document.getElementById("result-card");
-    resultCard.classList.remove("wobble");
+    if (resultCard) {
+      resultCard.classList.remove("wobble");
+    }
 
     const ringFill = document.getElementById("score-ring-fill");
-    const circumference = 2 * Math.PI * 68;
-    ringFill.style.strokeDashoffset = circumference;
-    requestAnimationFrame(() => {
-      const offset = circumference - (data.percentage / 100) * circumference;
-      ringFill.style.strokeDashoffset = offset;
-    });
+    if (ringFill) {
+      const circumference = 2 * Math.PI * 68;
+      ringFill.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        const offset = circumference - (data.percentage / 100) * circumference;
+        ringFill.style.strokeDashoffset = offset;
+      });
+    }
 
     animatePercentage(document.getElementById("result-percentage"), data.percentage);
 
     const progressContainer = document.getElementById("progress-container");
     const progressBar = document.getElementById("progress-bar");
-    progressContainer.setAttribute("aria-valuenow", data.percentage);
-    progressBar.style.width = "0%";
-    requestAnimationFrame(() => {
-      progressBar.style.width = `${data.percentage}%`;
-    });
+    if (progressContainer) progressContainer.setAttribute("aria-valuenow", data.percentage);
+    if (progressBar) {
+      progressBar.style.width = "0%";
+      requestAnimationFrame(() => {
+        progressBar.style.width = `${data.percentage}%`;
+      });
+    }
 
     if (data.percentage >= 70) {
       launchConfetti();
-    } else if (data.percentage < 50) {
+    } else if (data.percentage < 50 && resultCard) {
       void resultCard.offsetWidth;
       resultCard.classList.add("wobble");
     }
@@ -562,19 +622,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#${data.seasonId}`;
     const shareText = `I scored ${data.percentage}% (${data.tier}) on ${data.seasonTitle}! "${data.verdict}" Check yours:`;
 
-    document.getElementById("share-whatsapp").href =
-      `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
-    document.getElementById("share-twitter").href =
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+    const waBtn = document.getElementById("share-whatsapp");
+    const twBtn = document.getElementById("share-twitter");
+    if (waBtn) waBtn.href = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
+    if (twBtn) twBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
 
     const copyBtn = document.getElementById("copy-result-btn");
-    copyBtn.onclick = async () => {
-      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
-      copyBtn.textContent = "✓ Copied!";
-      setTimeout(() => (copyBtn.textContent = "📋 Copy Result"), 2000);
-    };
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+          copyBtn.textContent = "✓ Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "📋 Copy Result";
+          }, 2000);
+        } catch (_) {
+          copyBtn.textContent = "Copy failed";
+        }
+      };
+    }
 
-    document.getElementById("retake-btn").onclick = () => openSeasonQuiz(data.seasonId);
+    const retakeBtn = document.getElementById("retake-btn");
+    if (retakeBtn) {
+      retakeBtn.onclick = () => openSeasonQuiz(data.seasonId);
+    }
 
     clearInterval(countdownInterval);
     showView("results");
@@ -584,6 +655,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- 9. ROUTING & NAVIGATION ---
   function showView(viewName) {
     Object.entries(views).forEach(([key, el]) => {
+      if (!el) return;
       const active = key === viewName;
       el.hidden = !active;
       el.classList.toggle("active", active);
