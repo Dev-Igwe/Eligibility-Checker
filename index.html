@@ -7,45 +7,88 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-season="home">
-  <nav id="navbar">
-    <div class="nav-inner">
-      <a href="#home" class="brand" data-route="home">Eligibility Checker</a>
-      <ul class="nav-links">
-        <li><a href="#home" class="menu-link" data-route="home">Home</a></li>
-        <li><a href="#christmas" class="menu-link" data-route="christmas">Christmas</a></li>
-        <li><a href="#new-year" class="menu-link" data-route="new-year" id="nav-new-year">New Year</a></li>
-        <li><a href="#valentine" class="menu-link" data-route="valentine">Valentine</a></li>
-      </ul>
-      <button type="button" id="toggle-theme" class="theme-btn" aria-label="Toggle dark mode">
-        🌙 Dark
-      </button>
-    </div>
-  </nav>
+  <!-- Ambient Background Glow & Seasonal Particle Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+  </div>
+  <div id="season-particles" aria-hidden="true"></div>
+  <div id="confetti-layer" aria-hidden="true"></div>
 
-  <main class="container">
+  <!-- Consistent 3-Zone Header -->
+  <header id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-route="home">
+        <span class="brand-badge">✓</span>
+        <span class="brand-text">Eligibility<span class="brand-accent">.check</span></span>
+      </a>
+
+      <nav class="nav-pill-bar" aria-label="Seasons">
+        <a href="#home" class="menu-link" data-route="home">Home</a>
+        <a href="#christmas" class="menu-link" data-route="christmas">Christmas</a>
+        <a href="#new-year" class="menu-link" data-route="new-year" id="nav-new-year">New Year</a>
+        <a href="#valentine" class="menu-link" data-route="valentine">Valentine</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          id="toggle-theme"
+          class="theme-switch"
+          role="switch"
+          aria-checked="false"
+          aria-label="Toggle dark theme"
+        >
+          <span class="theme-track">
+            <span class="theme-icon sun">☀️</span>
+            <span class="theme-icon moon">🌙</span>
+            <span class="theme-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container neo-surface">
     <!-- HOME VIEW -->
     <section id="view-home" class="view active">
       <header class="page-header">
+        <span class="eyebrow neo-inset">✨ Evergreen Edition</span>
         <h1>Seasonal Eligibility Checker</h1>
-        <p>Find out how ready you really are for the upcoming season.</p>
+        <p>Pick a season below and find out if you actually qualify—or if you're just hoping for miracles.</p>
       </header>
       <div id="season-cards" class="cards-container"></div>
     </section>
 
     <!-- QUIZ VIEW -->
     <section id="view-quiz" class="view" hidden>
-      <div id="countdown" class="countdown-badge" aria-live="polite"></div>
+      <div class="quiz-top-bar">
+        <div id="countdown" class="countdown-badge" aria-live="polite"></div>
+        <div class="quiz-tracker neo-inset">
+          <div class="quiz-tracker-meta">
+            <span id="answered-count">0 of 10 answered</span>
+            <span id="answered-percent">0%</span>
+          </div>
+          <div class="quiz-tracker-track">
+            <div id="quiz-tracker-fill"></div>
+          </div>
+        </div>
+      </div>
 
       <header class="page-header">
         <h1 id="quiz-title">Season Checker</h1>
-        <p id="quiz-subtitle">Answer honestly to calculate your eligibility.</p>
+        <p id="quiz-subtitle">No lying—the algorithm knows.</p>
       </header>
 
       <form id="eligibility-form">
         <div id="questions-container" class="questions-list"></div>
         <div class="form-actions">
-          <button type="button" class="btn btn-secondary" data-route="home">← Back</button>
-          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+          <button type="button" class="btn btn-neo" data-route="home">
+            <span class="btn-icon">←</span> Back
+          </button>
+          <button type="submit" class="btn btn-primary btn-shine">
+            Reveal My Verdict <span class="btn-icon">→</span>
+          </button>
         </div>
       </form>
     </section>
@@ -53,35 +96,60 @@
     <!-- RESULTS VIEW -->
     <section id="view-results" class="view" hidden>
       <header class="page-header">
-        <span id="result-badge" class="season-pill">Season</span>
-        <h1>Your Eligibility Score</h1>
+        <span id="result-badge" class="season-pill neo-inset">Season</span>
+        <h1>Official Eligibility Verdict</h1>
       </header>
 
-      <div class="result-card">
-        <div id="result-percentage" class="result-percentage">0%</div>
+      <div id="result-card" class="result-card neo-card">
+        <!-- Animated Radial Score Ring -->
+        <div class="score-ring-wrapper">
+          <svg class="score-ring" viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="score-ring-track" cx="80" cy="80" r="68" />
+            <circle id="score-ring-fill" class="score-ring-fill" cx="80" cy="80" r="68" />
+          </svg>
+          <div class="score-ring-center">
+            <span id="result-emoji" class="result-emoji">🎁</span>
+            <span id="result-percentage" class="result-percentage">0%</span>
+            <span class="result-label">ELIGIBLE</span>
+          </div>
+        </div>
+
         <div id="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div id="progress-bar"></div>
         </div>
+
         <p id="result-message" class="result-message"></p>
         <p id="result-breakdown" class="result-breakdown"></p>
       </div>
 
       <div id="share-buttons" class="share-buttons">
-        <a id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-btn whatsapp">WhatsApp</a>
-        <a id="share-twitter" href="#" target="_blank" rel="noopener noreferrer" class="share-btn twitter">Share on X</a>
-        <a id="share-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="share-btn linkedin">LinkedIn</a>
-        <button type="button" id="copy-result-btn" class="share-btn copy">Copy Result</button>
+        <a id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-share whatsapp">
+          WhatsApp
+        </a>
+        <a id="share-twitter" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-share twitter">
+          Share on X
+        </a>
+        <a id="share-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-share linkedin">
+          LinkedIn
+        </a>
+        <button type="button" id="copy-result-btn" class="btn btn-neo">
+          📋 Copy Result
+        </button>
       </div>
 
       <div class="form-actions">
-        <button type="button" id="retake-btn" class="btn btn-secondary">↻ Retake Quiz</button>
-        <button type="button" class="btn btn-primary" data-route="home">All Seasons</button>
+        <button type="button" id="retake-btn" class="btn btn-neo">
+          <span class="btn-icon">↻</span> Retake Quiz
+        </button>
+        <button type="button" class="btn btn-primary btn-shine" data-route="home">
+          Explore Other Seasons <span class="btn-icon">→</span>
+        </button>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Evergreen Eligibility Engine • Built by Dev-Igwe</p>
+    <p>Built by Dev-Igwe • Zero Expiry Date</p>
   </footer>
 
   <script src="script.js"></script>
