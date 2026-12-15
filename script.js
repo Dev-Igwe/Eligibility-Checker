@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // --- 1. EVERGREEN DATE & SHUFFLE HELPERS ---
+  // --- 1. EVERGREEN DATE & ANTI-REPEAT SHUFFLE HELPERS ---
   function getUpcomingNewYear() {
     const now = new Date();
     return now.getMonth() === 0 && now.getDate() === 1
@@ -32,17 +32,27 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${days}d ${hours}h ${minutes}m ${seconds}s`;
   }
 
-  // Fisher-Yates shuffle to pick N unique questions per attempt
-  function pickRandomQuestions(pool, count = 10) {
-    const copy = [...pool];
+  function shuffleArray(items) {
+    const copy = [...items];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    return copy.slice(0, Math.min(count, copy.length));
+    return copy;
   }
 
-  // --- 2. EXPANDED 24-QUESTION POOLS PER SEASON ---
+  // Draws 10 random questions, prioritizing unseen ones from the 30-question pool
+  const lastSeenBySeason = {};
+  function pickRandomQuestions(seasonId, pool, count = 10) {
+    const previousTexts = new Set(lastSeenBySeason[seasonId] || []);
+    const unseen = shuffleArray(pool.filter((q) => !previousTexts.has(q.text)));
+    const seen = shuffleArray(pool.filter((q) => previousTexts.has(q.text)));
+    const selected = [...unseen, ...seen].slice(0, Math.min(count, pool.length));
+    lastSeenBySeason[seasonId] = selected.map((q) => q.text);
+    return shuffleArray(selected);
+  }
+
+  // --- 2. 30-QUESTION POOLS PER SEASON (90 TOTAL) ---
   const upcomingYear = getUpcomingNewYear();
 
   const SEASONS = {
@@ -53,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: "Christmas",
       title: "Christmas Gift Eligibility",
       cardDescription: "Find out if you actually made the Nice List, or if Santa is leaving you on seen.",
-      subtitle: "10 random questions pulled from the vault. Santa is checking receipts.",
+      subtitle: "10 random questions pulled from a 30-question vault. Santa is checking receipts.",
       month: 11,
       day: 25,
       giftStyle: true,
@@ -81,7 +91,13 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Did you start an argument on the timeline just because you were bored? 📱", ideal: "no" },
         { text: "Are you actually ready to rest this holiday instead of stressing over things you cannot control? 🌴", ideal: "yes" },
         { text: "Have you cleared any petty debts or 'I will send it tomorrow' balances you owed friends? 🧾", ideal: "yes" },
-        { text: "If Santa reviewed your close-friends story and DMs, would your reputation survive? 🔍", ideal: "yes" }
+        { text: "If Santa reviewed your close-friends story and DMs, would your reputation survive? 🔍", ideal: "yes" },
+        { text: "Did you actually send voice notes longer than 3 minutes when a two-line text would have worked? 🎙️", ideal: "no" },
+        { text: "Have you helped somebody move, relocate, or sort out a stressful errand this year? 📦", ideal: "yes" },
+        { text: "Are you planning to disappear until January 2nd the moment people start asking for holiday treats? 🫥", ideal: "no" },
+        { text: "Did you hype up a friend's small business, side hustle, or creative project this year? 📣", ideal: "yes" },
+        { text: "Have you resisted the urge to text an ex just because the holiday weather got lonely? ❄️", ideal: "yes" },
+        { text: "Would your closest friends vouch for you under oath if gift slots were limited? ⚖️", ideal: "yes" }
       ]
     },
     "new-year": {
@@ -91,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: `New Year ${upcomingYear}`,
       title: `${upcomingYear} Readiness Check`,
       cardDescription: `Are you entering ${upcomingYear} with a real blueprint, or just pure vibes?`,
-      subtitle: `10 randomized adulting checks before ${upcomingYear} pulls up.`,
+      subtitle: `10 randomized adulting checks from a 30-question bank before ${upcomingYear} pulls up.`,
       month: 0,
       day: 1,
       giftStyle: false,
@@ -119,7 +135,13 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Did you take at least one bold shot this year even when you were scared? 🎲", ideal: "yes" },
         { text: "Are you relying on luck instead of a repeatable daily routine? ⚙️", ideal: "no" },
         { text: "Have you audited your screen time and cut back on doomscrolling? 📵", ideal: "yes" },
-        { text: "Do you genuinely respect your future self enough to make hard choices today? 🏆", ideal: "yes" }
+        { text: "Do you genuinely respect your future self enough to make hard choices today? 🏆", ideal: "yes" },
+        { text: "Have you scheduled a basic health or dental checkup instead of ignoring warning signs? 🩺", ideal: "yes" },
+        { text: "Are you still letting people borrow money you know you cannot afford to lose? 💸", ideal: "no" },
+        { text: "Do you have a clear system for saving or investing a percentage of whatever hits your account? 📈", ideal: "yes" },
+        { text: "Have you cleaned up your digital clutter, inbox, and dead group chats? 🧹", ideal: "yes" },
+        { text: "Are you entering the new year blaming everyone else for things within your control? 🪞", ideal: "no" },
+        { text: "Can you explain your main career or business focus for next year in one clear sentence? 🎤", ideal: "yes" }
       ]
     },
     valentine: {
@@ -129,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
       navLabel: "Valentine",
       title: "Valentine's Gift Eligibility",
       cardDescription: "See if Cupid has you on VIP delivery, or if Feb 14 is just another regular day.",
-      subtitle: "10 random love-life checks. Delulu is not a valid scoring metric.",
+      subtitle: "10 random checks from a 30-question vault. Delulu is not a valid scoring metric.",
       month: 1,
       day: 14,
       giftStyle: true,
@@ -157,7 +179,13 @@ document.addEventListener("DOMContentLoaded", () => {
         { text: "Did you forget an important anniversary, milestone, or date recently? 📆", ideal: "no" },
         { text: "Are you emotionally available enough to receive affection without self-sabotaging? 🫶", ideal: "yes" },
         { text: "Have you kept your promises instead of selling sweet audio with zero action? 🎧", ideal: "yes" },
-        { text: "If Cupid checked your recent effort receipts, would you get VIP treatment? 💘", ideal: "yes" }
+        { text: "If Cupid checked your recent effort receipts, would you get VIP treatment? 💘", ideal: "yes" },
+        { text: "Do you actually put your phone away when you two are hanging out in person? 📵", ideal: "yes" },
+        { text: "Are you planning to pick a fake fight on February 12th just to dodge buying gifts? 🥊", ideal: "no" },
+        { text: "Have you complimented something beyond their looks recently, like their mind or hustle? ✨", ideal: "yes" },
+        { text: "Do you split attention fairly between your relationship and your group chat? ⚖️", ideal: "yes" },
+        { text: "Are you still calling someone 'my friend' in public while acting like a couple in private? 🙈", ideal: "no" },
+        { text: "Would your person brag about how you treat them if someone asked today? 🌹", ideal: "yes" }
       ]
     }
   };
@@ -380,8 +408,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.season = seasonId;
     renderSeasonParticles(seasonId);
 
-    // Draw 10 freshly shuffled questions from this season's 24-question pool
-    currentQuizQuestions = pickRandomQuestions(season.questions, 10);
+    // Draw 10 freshly shuffled questions from this season's 30-question pool
+    currentQuizQuestions = pickRandomQuestions(seasonId, season.questions, 10);
 
     quizTitleEl.textContent = `${season.icon} ${season.title}`;
     quizSubtitleEl.textContent = season.subtitle;
@@ -538,8 +566,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
     document.getElementById("share-twitter").href =
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-    document.getElementById("share-linkedin").href =
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
 
     const copyBtn = document.getElementById("copy-result-btn");
     copyBtn.onclick = async () => {
@@ -569,7 +595,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function navigateTo(route) {
-    window.location.hash = route;
+    const currentHash = window.location.hash.replace("#", "") || "home";
+    if (currentHash === route) {
+      handleRoute();
+    } else {
+      window.location.hash = route;
+    }
   }
 
   function handleRoute() {
