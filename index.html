@@ -1,56 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eligibility Checker</title>
-  <link rel="stylesheet" href="styles.css"> <!-- Make sure this points to your CSS file -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seasonal Eligibility Checker</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<!-- Navigation Bar -->
-<nav id="navbar">
-  <ul>
-    <li><a href="/" class="menu-link">Home</a></li>
-    <li><a href="/valentine.html" class="menu-link">Valentine</a></li>
-    <li><a href="/christmas.html" class="menu-link">Christmas</a></li>
-    <li><a href="/eligibility-2025.html" class="menu-link">New Year</a></li>
-    <li><a href="#" id="toggle-theme" class="menu-link">Toggle Theme</a></li>
-  </ul>
-</nav>
-<body class="homepage">
-  <div class="container homepage">
-    <header>
-      <h1>Eligibility Checker</h1>
-      <p>Find out how ready you are for each special season!</p>
-    </header>
-    <main class="cards-container">
-      <!-- Eligibility Checker for 2025 -->
-      <div class="card">
-        <a href="eligibility-2025.html" class="button">
-          <h2>Eligibility Checker for 2025</h2>
-          <p>Find out how ready you are for the new year!</p>
-          Check Eligibility
-        </a>
+<body data-season="home">
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-route="home">Eligibility Checker</a>
+      <ul class="nav-links">
+        <li><a href="#home" class="menu-link" data-route="home">Home</a></li>
+        <li><a href="#christmas" class="menu-link" data-route="christmas">Christmas</a></li>
+        <li><a href="#new-year" class="menu-link" data-route="new-year" id="nav-new-year">New Year</a></li>
+        <li><a href="#valentine" class="menu-link" data-route="valentine">Valentine</a></li>
+      </ul>
+      <button type="button" id="toggle-theme" class="theme-btn" aria-label="Toggle dark mode">
+        🌙 Dark
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <header class="page-header">
+        <h1>Seasonal Eligibility Checker</h1>
+        <p>Find out how ready you really are for the upcoming season.</p>
+      </header>
+      <div id="season-cards" class="cards-container"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="view" hidden>
+      <div id="countdown" class="countdown-badge" aria-live="polite"></div>
+
+      <header class="page-header">
+        <h1 id="quiz-title">Season Checker</h1>
+        <p id="quiz-subtitle">Answer honestly to calculate your eligibility.</p>
+      </header>
+
+      <form id="eligibility-form">
+        <div id="questions-container" class="questions-list"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" data-route="home">← Back</button>
+          <button type="submit" class="btn btn-primary">Check Eligibility</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="view" hidden>
+      <header class="page-header">
+        <span id="result-badge" class="season-pill">Season</span>
+        <h1>Your Eligibility Score</h1>
+      </header>
+
+      <div class="result-card">
+        <div id="result-percentage" class="result-percentage">0%</div>
+        <div id="progress-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-bar"></div>
+        </div>
+        <p id="result-message" class="result-message"></p>
+        <p id="result-breakdown" class="result-breakdown"></p>
       </div>
 
-      <!-- Gifts for Valentine -->
-      <div class="card">
-        <a href="valentine.html" class="button">
-          <h2>Valentine's Day Gifts</h2>
-          <p>Discover the perfect gifts for your loved ones.</p>
-          Explore Gifts
-        </a>
+      <div id="share-buttons" class="share-buttons">
+        <a id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-btn whatsapp">WhatsApp</a>
+        <a id="share-twitter" href="#" target="_blank" rel="noopener noreferrer" class="share-btn twitter">Share on X</a>
+        <a id="share-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="share-btn linkedin">LinkedIn</a>
+        <button type="button" id="copy-result-btn" class="share-btn copy">Copy Result</button>
       </div>
 
-      <!-- Gifts for Christmas -->
-      <div class="card">
-        <a href="christmas.html" class="button">
-          <h2>Christmas Gifts</h2>
-          <p>Spread holiday cheer with magical gift ideas.</p>
-          Find Gifts
-        </a>
+      <div class="form-actions">
+        <button type="button" id="retake-btn" class="btn btn-secondary">↻ Retake Quiz</button>
+        <button type="button" class="btn btn-primary" data-route="home">All Seasons</button>
       </div>
-    </main>
-  </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Evergreen Eligibility Engine • Built by Dev-Igwe</p>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
