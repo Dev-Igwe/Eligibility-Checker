@@ -4,14 +4,13 @@
 :root {
   --bg: #e7ecf4;
   --surface: #edf1f8;
-  --surface-elevated: #f5f8fd;
   --text: #162033;
   --text-muted: #5a6980;
-  --border: rgba(255, 255, 255, 0.75);
+  --border: rgba(255, 255, 255, 0.78);
 
-  /* Crisp, Fast Neomorphic Shadows (Light Mode) */
-  --neo-out: 7px 7px 16px #cbd3e0, -7px -7px 16px #ffffff;
-  --neo-out-sm: 4px 4px 9px #ccd4e1, -4px -4px 9px #ffffff;
+  /* Crisp Neomorphic Shadows (Light Mode) */
+  --neo-out: 7px 7px 15px #cbd3e0, -7px -7px 15px #ffffff;
+  --neo-out-sm: 4px 4px 8px #ccd4e1, -4px -4px 8px #ffffff;
   --neo-in: inset 3px 3px 7px #cbd3e0, inset -3px -3px 7px #ffffff;
   --neo-press: inset 3px 3px 6px #c4cddb, inset -3px -3px 6px #ffffff;
 
@@ -19,44 +18,43 @@
   --accent: #6200ea;
   --accent-hover: #4b00b5;
   --accent-soft: rgba(98, 0, 234, 0.11);
-  --accent-glow: rgba(98, 0, 234, 0.24);
+  --accent-glow: rgba(98, 0, 234, 0.22);
 }
 
 body.dark-mode {
   --bg: #131822;
   --surface: #181f2b;
-  --surface-elevated: #1f2736;
   --text: #eef2f9;
   --text-muted: #93a2b8;
-  --border: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.06);
 
-  /* Balanced Dark Mode Neomorphism */
-  --neo-out: 7px 7px 16px #0c1017, -6px -6px 14px #222b3c;
-  --neo-out-sm: 4px 4px 9px #0c1017, -3px -3px 8px #222b3c;
-  --neo-in: inset 3px 3px 8px #0c1017, inset -3px -3px 8px #222b3c;
+  /* Balanced Neomorphic Shadows (Dark Mode) */
+  --neo-out: 7px 7px 15px #0c1017, -6px -6px 14px #222b3c;
+  --neo-out-sm: 4px 4px 8px #0c1017, -3px -3px 7px #222b3c;
+  --neo-in: inset 3px 3px 7px #0c1017, inset -3px -3px 7px #222b3c;
   --neo-press: inset 3px 3px 6px #0a0d13, inset -3px -3px 6px #232d3f;
 }
 
-/* Seasonal Color Accents */
+/* Seasonal Accents */
 body[data-season="christmas"] {
   --accent: #16a34a;
   --accent-hover: #15803d;
   --accent-soft: rgba(22, 163, 74, 0.13);
-  --accent-glow: rgba(22, 163, 74, 0.26);
+  --accent-glow: rgba(22, 163, 74, 0.24);
 }
 
 body[data-season="new-year"] {
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.13);
-  --accent-glow: rgba(37, 99, 235, 0.26);
+  --accent-glow: rgba(37, 99, 235, 0.24);
 }
 
 body[data-season="valentine"] {
   --accent: #e11d48;
   --accent-hover: #be123c;
   --accent-soft: rgba(225, 29, 72, 0.13);
-  --accent-glow: rgba(225, 29, 72, 0.26);
+  --accent-glow: rgba(225, 29, 72, 0.24);
 }
 
 * {
@@ -74,23 +72,11 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* =========================================================
-   2. ZERO-LAG AMBIENT GLOW & GPU-COMPOSITED PARTICLES
+   2. LIGHTWEIGHT GPU-ONLY SEASONAL PARTICLES
    ========================================================= */
-.ambient-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -2;
-  background:
-    radial-gradient(circle at 12% 10%, var(--accent-soft) 0%, transparent 45%),
-    radial-gradient(circle at 88% 90%, var(--accent-soft) 0%, transparent 45%);
-  transition: background 0.4s ease;
-}
-
 #season-particles {
   position: fixed;
   inset: 0;
@@ -100,15 +86,13 @@ body {
   contain: strict;
 }
 
-/* Christmas Snowflakes (GPU transform3d only, zero text-shadow) */
 .particle-snow {
   position: absolute;
   top: -24px;
   color: #ffffff;
-  opacity: 0.85;
-  will-change: transform;
+  opacity: 0.8;
   user-select: none;
-  animation: snowFall var(--dur, 8s) linear infinite;
+  animation: snowFall var(--dur, 9s) linear infinite;
 }
 
 body:not(.dark-mode) .particle-snow {
@@ -116,57 +100,41 @@ body:not(.dark-mode) .particle-snow {
 }
 
 @keyframes snowFall {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  100% {
-    transform: translate3d(var(--drift, 25px), 108vh, 0) rotate(360deg);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(var(--drift, 20px), 108vh, 0); }
 }
 
-/* Valentine Floating Hearts */
 .particle-heart {
   position: absolute;
   bottom: -24px;
   opacity: 0.55;
-  will-change: transform;
   user-select: none;
-  animation: floatUpHeart var(--dur, 8s) linear infinite;
+  animation: floatUpHeart var(--dur, 9s) linear infinite;
 }
 
 @keyframes floatUpHeart {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.85);
-  }
-  100% {
-    transform: translate3d(var(--drift, 20px), -110vh, 0) scale(1.15);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(var(--drift, 18px), -110vh, 0); }
 }
 
-/* New Year Rising Sparks */
 .particle-spark {
   position: absolute;
   bottom: -12px;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--spark-color, #3b82f6);
   opacity: 0.75;
-  will-change: transform;
-  animation: sparkRise var(--dur, 5.5s) ease-out infinite;
+  animation: sparkRise var(--dur, 6s) linear infinite;
 }
 
 @keyframes sparkRise {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.6);
-  }
-  100% {
-    transform: translate3d(var(--drift, 16px), -102vh, 0) scale(1.2);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(var(--drift, 15px), -104vh, 0); }
 }
 
 /* =========================================================
-   3. CONSISTENT 3-COLUMN HEADER & NEOMORPHIC SWITCH
+   3. CONSISTENT 3-COLUMN HEADER & SIMPLE THEME BUTTON
    ========================================================= */
 #navbar {
   position: sticky;
@@ -174,7 +142,7 @@ body:not(.dark-mode) .particle-snow {
   z-index: 100;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
 
 .nav-inner {
@@ -235,7 +203,7 @@ body:not(.dark-mode) .particle-snow {
   padding: 6px 14px;
   border-radius: 999px;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .menu-link:hover {
@@ -245,54 +213,37 @@ body:not(.dark-mode) .particle-snow {
 .menu-link.active {
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 3px 10px var(--accent-glow);
 }
 
 .nav-actions {
   justify-self: end;
 }
 
-.theme-switch {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.theme-track {
-  position: relative;
-  display: flex;
+/* Clean, Instant Neomorphic Theme Button */
+.theme-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 66px;
-  height: 34px;
-  padding: 0 7px;
+  gap: 6px;
+  padding: 8px 14px;
   border-radius: 999px;
+  border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: var(--neo-in);
-}
-
-.theme-icon {
-  font-size: 0.82rem;
-  z-index: 1;
-  user-select: none;
-}
-
-.theme-thumb {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-elevated);
   box-shadow: var(--neo-out-sm);
-  will-change: transform;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
 }
 
-body.dark-mode .theme-thumb {
-  transform: translate3d(32px, 0, 0);
+.theme-btn:hover {
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.theme-btn:active {
+  box-shadow: var(--neo-press);
+  transform: translateY(0);
 }
 
 /* =========================================================
@@ -312,20 +263,20 @@ body.dark-mode .theme-thumb {
 .container {
   width: calc(100% - 32px);
   max-width: 850px;
-  margin: 30px auto;
-  padding: 36px 28px;
+  margin: 28px auto;
+  padding: 34px 28px;
   border-radius: 28px;
   flex: 1;
 }
 
 .view.active {
-  animation: viewEnter 0.28s ease-out both;
+  animation: viewEnter 0.22s ease-out both;
 }
 
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -335,7 +286,7 @@ body.dark-mode .theme-thumb {
 
 .page-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .eyebrow {
@@ -359,7 +310,7 @@ body.dark-mode .theme-thumb {
 
 .page-header p {
   color: var(--text-muted);
-  max-width: 520px;
+  max-width: 530px;
   margin: 0 auto;
 }
 
@@ -383,12 +334,11 @@ body.dark-mode .theme-thumb {
   justify-content: space-between;
   gap: 18px;
   cursor: pointer;
-  will-change: transform;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.18s ease;
 }
 
 .card:hover {
-  transform: translate3d(0, -5px, 0);
+  transform: translate3d(0, -4px, 0);
 }
 
 .card:active {
@@ -412,11 +362,6 @@ body.dark-mode .theme-thumb {
   font-size: 1.65rem;
   background: var(--surface);
   box-shadow: var(--neo-in);
-  transition: transform 0.25s ease;
-}
-
-.card:hover .card-icon {
-  transform: scale(1.08) rotate(-5deg);
 }
 
 .card-arrow {
@@ -429,7 +374,7 @@ body.dark-mode .theme-thumb {
   color: var(--card-accent, var(--accent));
   background: var(--surface);
   box-shadow: var(--neo-out-sm);
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .card:hover .card-arrow {
@@ -476,7 +421,6 @@ body.dark-mode .theme-thumb {
   font-size: 0.9rem;
   padding: 8px 18px;
   border-radius: 999px;
-  box-shadow: 0 5px 15px var(--accent-glow);
 }
 
 .quiz-tracker {
@@ -507,7 +451,7 @@ body.dark-mode .theme-thumb {
   width: 0%;
   background: var(--accent);
   border-radius: 999px;
-  transition: width 0.28s ease;
+  transition: width 0.24s ease;
 }
 
 .questions-list {
@@ -522,7 +466,6 @@ body.dark-mode .theme-thumb {
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px 20px;
-  transition: border-color 0.2s ease;
 }
 
 .question.answered {
@@ -554,7 +497,6 @@ body.dark-mode .theme-thumb {
   cursor: pointer;
   font-weight: 700;
   color: var(--text-muted);
-  transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
   user-select: none;
 }
 
@@ -599,8 +541,7 @@ body.dark-mode .theme-thumb {
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  will-change: transform;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+  transition: transform 0.16s ease, color 0.16s ease;
 }
 
 .btn:hover {
@@ -629,7 +570,6 @@ body.dark-mode .theme-thumb {
   background: linear-gradient(135deg, var(--accent), var(--accent-hover));
   color: #ffffff;
   border: none;
-  box-shadow: 0 7px 18px var(--accent-glow);
 }
 
 .btn-shine::after {
@@ -641,7 +581,7 @@ body.dark-mode .theme-thumb {
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
   transform: skewX(-22deg);
-  transition: left 0.5s ease;
+  transition: left 0.45s ease;
 }
 
 .btn-shine:hover::after {
@@ -681,7 +621,7 @@ body.dark-mode .theme-thumb {
 }
 
 .result-card.wobble {
-  animation: wobble 0.55s ease;
+  animation: wobble 0.5s ease;
 }
 
 @keyframes wobble {
@@ -723,7 +663,7 @@ body.dark-mode .theme-thumb {
   stroke-linecap: round;
   stroke-dasharray: 427.26;
   stroke-dashoffset: 427.26;
-  transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .score-ring-center {
@@ -739,7 +679,7 @@ body.dark-mode .theme-thumb {
   font-size: 1.85rem;
   line-height: 1;
   margin-bottom: 2px;
-  animation: popBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes popBounce {
@@ -779,7 +719,7 @@ body.dark-mode .theme-thumb {
   width: 0%;
   background: linear-gradient(90deg, var(--accent), var(--accent-hover));
   border-radius: 999px;
-  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .result-message {
@@ -815,7 +755,6 @@ body.dark-mode .theme-thumb {
   border: none;
   padding: 11px 18px;
   font-size: 0.88rem;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
 }
 
 .btn-share.whatsapp { background: #16a34a; }
@@ -838,13 +777,12 @@ body.dark-mode .theme-thumb {
   width: 9px;
   height: 13px;
   border-radius: 3px;
-  will-change: transform;
-  animation: confettiFall var(--dur, 2.4s) linear forwards;
+  animation: confettiFall var(--dur, 2.2s) linear forwards;
 }
 
 @keyframes confettiFall {
   0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(0, 105vh, 0) rotate(680deg); opacity: 0; }
+  100% { transform: translate3d(0, 105vh, 0) rotate(640deg); opacity: 0; }
 }
 
 .site-footer {
