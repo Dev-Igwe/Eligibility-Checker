@@ -4,6 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seasonal Eligibility Checker</title>
+  <meta name="description" content="Take a 10-question randomized check for Christmas, New Year, or Valentine's Day and see if you actually qualify." />
+
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dev-igwe.github.io/Eligibility-Checker/" />
+  <meta property="og:title" content="Seasonal Eligibility Checker ✨" />
+  <meta property="og:description" content="Are you actually getting gifts or entering the new year ready? Take the 10-question check and get your verdict." />
+  <meta property="og:image" content="https://dev-igwe.github.io/Eligibility-Checker/preview.png" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://dev-igwe.github.io/Eligibility-Checker/" />
+  <meta name="twitter:title" content="Seasonal Eligibility Checker ✨" />
+  <meta name="twitter:description" content="Are you actually getting gifts or entering the new year ready? Take the 10-question check and get your verdict." />
+  <meta name="twitter:image" content="https://dev-igwe.github.io/Eligibility-Checker/preview.png" />
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-season="home">
@@ -65,13 +81,13 @@
         <p id="quiz-subtitle">Be honest. The algorithm can smell cap.</p>
       </header>
 
-      <form id="eligibility-form">
+      <form id="eligibility-form" novalidate>
         <div id="questions-container" class="questions-list"></div>
         <div class="form-actions">
           <button type="button" class="btn btn-neo" data-route="home">
             <span class="btn-icon">←</span> Back
           </button>
-          <button type="submit" class="btn btn-primary btn-shine">
+          <button type="submit" id="submit-verdict-btn" class="btn btn-primary btn-shine">
             Reveal My Verdict <span class="btn-icon">→</span>
           </button>
         </div>
