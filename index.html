@@ -7,8 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-season="home">
-  <!-- Zero-Lag Ambient Gradient & Seasonal Particle Layer -->
-  <div class="ambient-bg" aria-hidden="true"></div>
+  <!-- Lightweight Seasonal Particle Layer -->
   <div id="season-particles" aria-hidden="true"></div>
   <div id="confetti-layer" aria-hidden="true"></div>
 
@@ -28,19 +27,8 @@
       </nav>
 
       <div class="nav-actions">
-        <button
-          type="button"
-          id="toggle-theme"
-          class="theme-switch"
-          role="switch"
-          aria-checked="false"
-          aria-label="Toggle dark theme"
-        >
-          <span class="theme-track">
-            <span class="theme-icon">☀️</span>
-            <span class="theme-icon">🌙</span>
-            <span class="theme-thumb"></span>
-          </span>
+        <button type="button" id="toggle-theme" class="theme-btn" aria-label="Toggle color theme">
+          🌙 Dark
         </button>
       </div>
     </div>
@@ -50,9 +38,9 @@
     <!-- HOME VIEW -->
     <section id="view-home" class="view active">
       <header class="page-header">
-        <span class="eyebrow neo-inset">✨ No Expiry Edition</span>
+        <span class="eyebrow neo-inset">✨ Shuffled &amp; Evergreen</span>
         <h1>Seasonal Eligibility Checker</h1>
-        <p>Pick a season below and find out if you actually qualify, or if you are just running on pure delusion.</p>
+        <p>Every check draws 10 random questions from the vault. Pick a season and see if you actually qualify, or if you are just running on vibes.</p>
       </header>
       <div id="season-cards" class="cards-container"></div>
     </section>
@@ -94,13 +82,12 @@
     <section id="view-results" class="view" hidden>
       <header class="page-header">
         <span id="result-badge" class="season-pill neo-inset">Season</span>
-        <h1 id="result-headline">Official Eligibility Verdict</h1>
+        <h1>Official Eligibility Verdict</h1>
       </header>
 
       <div id="result-card" class="result-card neo-inset">
         <div id="result-tier-tag" class="tier-tag">CERTIFIED</div>
 
-        <!-- Animated Radial Score Ring -->
         <div class="score-ring-wrapper">
           <svg class="score-ring" viewBox="0 0 160 160" aria-hidden="true">
             <circle class="score-ring-track" cx="80" cy="80" r="68" />
@@ -139,7 +126,7 @@
 
       <div class="form-actions">
         <button type="button" id="retake-btn" class="btn btn-neo">
-          <span class="btn-icon">↻</span> Retake Quiz
+          <span class="btn-icon">↻</span> Shuffle New Questions
         </button>
         <button type="button" class="btn btn-primary btn-shine" data-route="home">
           Explore Other Seasons <span class="btn-icon">→</span>
